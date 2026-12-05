@@ -126,7 +126,7 @@ defmodule FireStarter.Umbrella.MixProject do
   defp usage_rules do
     # Example for those using claude.
     [
-      file: "CLAUDE.md",
+      file: "AGENTS.md",
       usage_rules: [{:usage_rules, sub_rules: []}],
       skills: [
         location: ".claude/skills",
