@@ -1,0 +1,5 @@
+# See https://securitytxt.org and RFC 9116 for the format of this file.
+# Update Expires before it passes. RFC 9116 recommends less than a year ahead.
+Contact: https://github.com/nicholasjhenry/fire-starter-umbrella/security/advisories/new
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en
