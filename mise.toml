@@ -3,6 +3,3 @@ _.file = [".env", ".env.local"]
 
 [task_config]
 includes = ["script"]
-
-[tools]
-erlang = "29.1.3"

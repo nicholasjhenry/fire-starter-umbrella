@@ -12,14 +12,16 @@ Contexts are the public API boundary. Schemas are private implementation details
 
 ## Tech Stack
 
-- **Elixir** 1.19.5 / **OTP** 28.3.1
-- **Phoenix** 1.8.1 / **Phoenix LiveView** 1.1.0
-- **Ecto** (via ecto_sql 3.13) / **PostgreSQL** 18.0 (Docker)
-- **Bandit** 1.5 (HTTP server)
-- **Tailwind CSS** 4.1.7 / **esbuild** 0.25.4 / **Heroicons** v2.2.0
-- **Swoosh** 1.16 (mailer) / **Req** 0.5 (HTTP client) / **Jason** 1.2 (JSON)
+Exact versions live in their sources of truth: `.tool-versions` (Elixir, Erlang/OTP), `mix.lock` (Hex dependencies), `config/config.exs` (Tailwind, esbuild), and `docker-compose.yaml` (PostgreSQL). Major versions are listed below only where they change how code is written.
+
+- **Elixir** 1.20 / **OTP** 29
+- **Phoenix** 1.8 / **Phoenix LiveView** 1.x
+- **Ecto** (ecto_sql) / **PostgreSQL** 18 (Docker)
+- **Bandit** (HTTP server)
+- **Tailwind CSS** 4 (CSS-based config, no `tailwind.config.js`) / **esbuild** / **Heroicons**
+- **Swoosh** (mailer) / **Req** (HTTP client) / **Jason** (JSON)
 - **Credo** (strict) / **Dialyxir** (static analysis) / **ExDoc** (documentation)
-- **Igniter** 0.5 (code generation) / **UsageRules** 1.2.5 / **Tidewave** 0.5
+- **Igniter** (code generation) / **UsageRules** / **Tidewave**
 
 ## Project Structure
 
