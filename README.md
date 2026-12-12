@@ -91,5 +91,5 @@ Deploy to [Fly.io](https://fly.io/):
 
 ```sh
 fly auth login # if not authenticated
-fly deploy --config apps/fire_starter_web/fly.toml
+mise run release:deploy
 ```

@@ -3,4 +3,11 @@
 
 set -e
 
-docker image build --tag fire-starter-web --file apps/fire_starter_web/Dockerfile .
+# shellcheck source=script/release/runtime-versions.sh
+source "$(dirname "$0")/runtime-versions.sh"
+
+docker image build \
+  "${runtime_build_args[@]}" \
+  --tag fire-starter-web \
+  --file apps/fire_starter_web/Dockerfile \
+  .

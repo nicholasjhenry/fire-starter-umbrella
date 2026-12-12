@@ -7,13 +7,20 @@
 # This file is based on these images:
 #
 #   - https://hub.docker.com/r/hexpm/elixir/tags - for the build image
-#   - https://hub.docker.com/_/debian/tags?name=bookworm-20251103-slim - for the release image
+#   - https://hub.docker.com/_/debian/tags?name=bookworm-20261123-slim - for the release image
 #   - https://pkgs.org/ - resource for finding needed packages
-#   - Ex: docker.io/hexpm/elixir:1.19.2-erlang-28.1.1-debian-bookworm-20251103-slim
+#   - Ex: docker.io/hexpm/elixir:1.20.5-erlang-29.1.3-debian-bookworm-20261123-slim
 #
-ARG ELIXIR_VERSION=1.19.2
-ARG OTP_VERSION=28.1.1
-ARG DEBIAN_VERSION=bookworm-20251103-slim
+# ELIXIR_VERSION and OTP_VERSION have no defaults: .tool-versions is their only
+# source. Build with `mise run release:build` or deploy with
+# `mise run release:deploy`, which pass them in. A plain `docker build` or
+# `fly deploy` fails with "invalid reference format".
+#
+# DEBIAN_VERSION must name an image that hexpm/elixir publishes for that
+# Elixir and OTP pair.
+ARG ELIXIR_VERSION
+ARG OTP_VERSION
+ARG DEBIAN_VERSION=bookworm-20261123-slim
 
 ARG BUILDER_IMAGE="docker.io/hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
 ARG RUNNER_IMAGE="docker.io/debian:${DEBIAN_VERSION}"

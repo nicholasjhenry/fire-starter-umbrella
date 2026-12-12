@@ -62,15 +62,20 @@ fly secrets set DATABASE_RELEASE_URL=postgresql://fly-user:[PASSWORD]@direct.[CL
 
 ## Build and Verify Deployment
 
+The release image takes its Elixir and OTP versions from `.tool-versions`, so
+deploy through `mise run release:deploy`, which passes them to `fly deploy` as
+build arguments. A plain `fly deploy` fails to build. Arguments after `--` pass
+through to `fly deploy`.
+
 Verify the build:
 
 ```sh
-fly deploy --build-only  --config apps/fire_starter_web/fly.toml
+mise run release:deploy -- --build-only
 ```
 
 Deploy:
 
-```
+```sh
 # Do not provision spare machines that increases app availability; reduce cost for testing
-fly deploy --ha false --config apps/fire_starter_web/fly.toml
+mise run release:deploy -- --ha false
 ```

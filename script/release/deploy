@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+#MISE description="Deploy to Fly.io, building with the runtime versions in .tool-versions"
+
+set -e
+
+# shellcheck source=script/release/runtime-versions.sh
+source "$(dirname "$0")/runtime-versions.sh"
+
+# Extra arguments pass through to fly deploy, e.g. --build-only or --ha false.
+fly deploy \
+  --config apps/fire_starter_web/fly.toml \
+  "${runtime_build_args[@]}" \
+  "$@"
