@@ -7,57 +7,63 @@ import Config
 # any compile-time configuration in here, as it won't be applied.
 # The block below contains prod specific runtime configuration.
 if config_env() == :prod do
-  if System.get_env("RELEASE_COMMAND") == "eval" do
-    # Database configuration for RELEASE commands (migrations, seeds, etc.):
-    # Migrations use prepared statements which is not compatible with PgBouncer's
-    # transaction pooling mode. When release commands are executed (see fly.toml),
-    # we use a direct database connection that bypasses PgBouncer entirely.
-    # The :named prepare mode is required for migrations to work properly.
-    config :fire_starter, FireStarter.Repo,
-      url: System.fetch_env!("DATABASE_RELEASE_URL"),
-      prepare: :named
-  else
-    # Database configuration for NORMAL application runtime:
-    # When the application is running, we use PgBouncer for connection pooling
-    # to improve performance and resource usage. PgBouncer requires :unnamed
-    # prepared statements to work correctly with its pooling mechanism.
-    config :fire_starter, FireStarter.Repo,
-      url: System.fetch_env!("DATABASE_URL"),
-      prepare: :unnamed
-  end
+  import EnvGuard
 
-  maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
+  # RELEASE_COMMAND is set by the release script, not by the operator.
+  release_command? = System.get_env("RELEASE_COMMAND") == "eval"
+
+  # Database configuration for RELEASE commands (migrations, seeds, etc.):
+  # Migrations use prepared statements which is not compatible with PgBouncer's
+  # transaction pooling mode. When release commands are executed (see fly.toml),
+  # we use a direct database connection (DATABASE_RELEASE_URL) that bypasses
+  # PgBouncer entirely. The :named prepare mode is required for migrations.
+  #
+  # Database configuration for NORMAL application runtime:
+  # When the application is running, we use PgBouncer (DATABASE_URL) for
+  # connection pooling. PgBouncer requires :unnamed prepared statements to work
+  # correctly with its pooling mechanism.
+  {database_url_env, prepare} =
+    if release_command?,
+      do: {"DATABASE_RELEASE_URL", :named},
+      else: {"DATABASE_URL", :unnamed}
+
+  # Every variable is read in one group, so a misconfigured deploy reports all
+  # of its missing or invalid variables at once.
+  #
+  # SECRET_KEY_BASE signs/encrypts cookies and other secrets. A default value is
+  # used in config/dev.exs and config/test.exs, but prod reads it from the
+  # environment. Generate one with: mix phx.gen.secret
+  env =
+    group()
+    |> has(:database_url, database_url_env, :string)
+    |> may_have(:ecto_ipv6, "ECTO_IPV6", :boolean, false)
+    |> may_have(:pool_size, "POOL_SIZE", :integer, 10, min: 1)
+    |> has(:secret_key_base, "SECRET_KEY_BASE", :string, min_length: 64)
+    |> has(:phx_host, "PHX_HOST", :string)
+    |> may_have(:port, "PORT", :integer, 4000, min: 1, max: 65_535)
+    |> may_have(:dns_cluster_query, "DNS_CLUSTER_QUERY", :string, nil)
+    |> read!()
 
   config :fire_starter, FireStarter.Repo,
+    url: env.database_url,
+    prepare: prepare,
     # ssl: true,
-    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
+    pool_size: env.pool_size,
     # For machines with several cores, consider starting multiple pools of `pool_size`
     # pool_count: 4,
-    socket_options: maybe_ipv6
-
-  # The secret key base is used to sign/encrypt cookies and other secrets.
-  # A default value is used in config/dev.exs and config/test.exs but you
-  # want to use a different value for prod and you most likely don't want
-  # to check this value into version control, so we use an environment
-  # variable instead.
-  secret_key_base =
-    System.get_env("SECRET_KEY_BASE") ||
-      raise """
-      environment variable SECRET_KEY_BASE is missing.
-      You can generate one by calling: mix phx.gen.secret
-      """
+    socket_options: if(env.ecto_ipv6, do: [:inet6], else: [])
 
   config :fire_starter_web, FireStarterWeb.Endpoint,
     url: [
-      host: System.fetch_env!("PHX_HOST")
+      host: env.phx_host
     ],
     http: [
       # Enable IPv6 and bind on all interfaces.
       # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
       ip: {0, 0, 0, 0, 0, 0, 0, 0},
-      port: String.to_integer(System.get_env("PORT") || "4000")
+      port: env.port
     ],
-    secret_key_base: secret_key_base
+    secret_key_base: env.secret_key_base
 
   # ## Using releases
   #
@@ -119,5 +125,5 @@ if config_env() == :prod do
   #
   # See https://hexdocs.pm/swoosh/Swoosh.html#module-installation for details.
 
-  config :fire_starter, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
+  config :fire_starter, :dns_cluster_query, env.dns_cluster_query
 end
