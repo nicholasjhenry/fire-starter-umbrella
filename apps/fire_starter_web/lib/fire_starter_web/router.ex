@@ -14,11 +14,15 @@ defmodule FireStarterWeb.Router do
     plug :accepts, ["json"]
   end
 
+  # Probed by the platform (see fly.toml), so it skips the browser pipeline.
+  scope "/", FireStarterWeb do
+    get "/health", HealthCheck, :health
+  end
+
   scope "/", FireStarterWeb do
     pipe_through :browser
 
     get "/", PageController, :home
-    get "/health", HealthCheck, :health
   end
 
   # Other scopes may use custom stacks.
