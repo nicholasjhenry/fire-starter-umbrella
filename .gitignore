@@ -29,3 +29,6 @@ erl_crash.dump
 
 /plts/*.plt
 /plts/*.plt.hash
+
+# macOS Finder metadata
+.DS_Store
