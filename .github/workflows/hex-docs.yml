@@ -22,7 +22,7 @@ jobs:
       MIX_ENV: dev
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Elixir
         uses: erlef/setup-beam@v1
@@ -34,7 +34,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install graphviz
 
       - name: Retrieve Mix Dependencies Cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: mix-deps-cache #id to use in retrieve action
         with:
           path: deps
@@ -44,7 +44,7 @@ jobs:
             ${{ runner.os }}-${{ steps.setup-elixir.outputs.otp-version }}-${{ steps.setup-elixir.outputs.elixir-version }}-mix-deps
 
       - name: Retrieve Mix Build Cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: mix-build-cache #id to use in retrieve action
         with:
           path: _build/test/lib
@@ -61,13 +61,13 @@ jobs:
           mix deps.get
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Run ExDoc
         run: mix docs --warnings-as-errors
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./doc
 
@@ -80,4 +80,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
