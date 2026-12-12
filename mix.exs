@@ -75,11 +75,11 @@ defmodule FireStarter.Umbrella.MixProject do
       # run `mix setup` in all child apps
       setup: ["cmd mix setup"],
       precommit: [
-        "compile --warning-as-errors",
+        "compile --warnings-as-errors",
         "credo --strict",
         "dialyzer",
-        "deps.unlock --unused",
-        "format",
+        "deps.unlock --check-unused",
+        "format --check-formatted",
         "test"
       ],
       docs: [
