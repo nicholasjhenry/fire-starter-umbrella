@@ -7,7 +7,6 @@ on:
     branches: [develop]
 env:
   MIX_ENV: test
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
   test:
@@ -19,11 +18,10 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: fire_stater_test
         options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
         ports: ["5432:5432"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup elixir
         id: setup-elixir
@@ -33,23 +31,21 @@ jobs:
           version-file: .tool-versions
 
       - name: Retrieve Mix Dependencies Cache
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         id: mix-deps-cache #id to use in retrieve action
         with:
           path: deps
-          key: ${{ runner.os }}-${{ steps.setup-elixir.outputs.otp-version }}-${{ steps.setup-elixir.outputs.elixir-version }}-mix-deps-${{ github.event.pull_request.base.sha }}-${{ hashFiles(format('{0}{1}', github.workspace, '/mix.lock')) }}
+          key: ${{ runner.os }}-${{ steps.setup-elixir.outputs.otp-version }}-${{ steps.setup-elixir.outputs.elixir-version }}-mix-deps-${{ hashFiles('mix.lock') }}
           restore-keys: |
-            ${{ runner.os }}-${{ steps.setup-elixir.outputs.otp-version }}-${{ steps.setup-elixir.outputs.elixir-version }}-mix-deps-${{ github.event.pull_request.base.sha }}-
             ${{ runner.os }}-${{ steps.setup-elixir.outputs.otp-version }}-${{ steps.setup-elixir.outputs.elixir-version }}-mix-deps
 
       - name: Retrieve Mix Build Cache
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         id: mix-build-cache #id to use in retrieve action
         with:
           path: _build/test/lib
-          key: ${{ runner.os }}-${{ steps.setup-elixir.outputs.otp-version }}-${{ steps.setup-elixir.outputs.elixir-version }}-mix-build-${{ github.event.pull_request.base.sha }}-${{ hashFiles(format('{0}{1}', github.workspace, '/mix.lock')) }}
+          key: ${{ runner.os }}-${{ steps.setup-elixir.outputs.otp-version }}-${{ steps.setup-elixir.outputs.elixir-version }}-mix-build-${{ hashFiles('mix.lock') }}
           restore-keys: |
-            ${{ runner.os }}-${{ steps.setup-elixir.outputs.otp-version }}-${{ steps.setup-elixir.outputs.elixir-version }}-mix-build-${{ github.event.pull_request.base.sha }}-
             ${{ runner.os }}-${{ steps.setup-elixir.outputs.otp-version }}-${{ steps.setup-elixir.outputs.elixir-version }}-mix-build-
 
       - name: Install Mix Dependencies
@@ -59,11 +55,16 @@ jobs:
           mix local.hex --force
           mix deps.get
 
+      # Removes only the umbrella apps' build output, keeping cached deps, so
+      # --warnings-as-errors sees every app file rather than only changed ones.
       - name: Clean
         run: mix clean
 
       - name: Compile
         run: mix compile --warnings-as-errors
+
+      - name: Check Unused Dependencies
+        run: mix deps.unlock --check-unused
 
       - name: Check Formatting
         run: mix format --check-formatted
@@ -73,7 +74,6 @@ jobs:
 
       - name: Set up front end dependencies fire_starter_web
         run: |
-          (cd apps/fire_starter_web/assets)
           mix assets.setup
           mix assets.build
 
@@ -88,13 +88,12 @@ jobs:
         run: mix test
 
       - name: Retrieve PLT Cache
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         id: plt-cache
         with:
           path: plts
-          key: v1-${{ runner.os }}-${{ steps.setup-elixir.outputs.otp-version }}-${{ steps.setup-elixir.outputs.elixir-version }}-plts-${{ github.event.pull_request.base.sha }}-${{ hashFiles(format('{0}{1}', github.workspace, '/mix.lock')) }}
+          key: v1-${{ runner.os }}-${{ steps.setup-elixir.outputs.otp-version }}-${{ steps.setup-elixir.outputs.elixir-version }}-plts-${{ hashFiles('mix.lock') }}
           restore-keys: |
-            v1-${{ runner.os }}-${{ steps.setup-elixir.outputs.otp-version }}-${{ steps.setup-elixir.outputs.elixir-version }}-plts-${{ github.event.pull_request.base.sha }}-
             v1-${{ runner.os }}-${{ steps.setup-elixir.outputs.otp-version }}-${{ steps.setup-elixir.outputs.elixir-version }}-plts-
 
       - name: Run Dialyzer
