@@ -1,0 +1,35 @@
+# Excludes paths from the build context of the Dockerfile beside it. Docker
+# reads <Dockerfile>.dockerignore for that Dockerfile, and fly.toml names this
+# file as its ignorefile. The context is the umbrella root, so patterns are
+# relative to it.
+#
+# https://docs.docker.com/build/concepts/context/#dockerignore-files
+
+# Secrets and local environment
+**/.env*
+
+# Git, keeping HEAD and refs to read the current commit hash if needed
+.git
+!.git/HEAD
+!.git/refs
+
+# Mix and tooling artifacts
+_build/
+deps/
+doc/
+cover/
+plts/
+tmp/
+*.ez
+erl_crash.dump
+.elixir_ls/
+.delta/
+
+# Tests are not part of the release
+**/test/
+
+# Static artifacts, fetched and built inside the image
+# https://hexdocs.pm/phoenix/Mix.Tasks.Phx.Gen.Release.html#module-docker
+apps/*/assets/node_modules/
+apps/*/priv/static/assets/
+apps/*/priv/static/cache_manifest.json

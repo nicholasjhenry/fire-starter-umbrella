@@ -12,7 +12,7 @@ release_command = "bash -c '/app/bin/release_command'"
 
 [build]
 dockerfile = 'Dockerfile'
-ignorefile = '.dockerignore'
+ignorefile = 'Dockerfile.dockerignore'
 
 [env]
 # NOTE: Some non-sensitive environment variables are stored as Secrets.,
