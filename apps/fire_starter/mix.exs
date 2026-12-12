@@ -67,7 +67,7 @@ defmodule FireStarter.MixProject do
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
       docs: ["docs", "docs.gen.erd"],
       "docs.gen.erd": [
-        "cmd mkdir -p doc/assets",
+        "cmd mkdir -p #{assets_path}",
         # NOTE: See `./.ecto_erd.exs for configuration`
         "ecto.gen.erd --config-path ../../.ecto_erd.exs --output-path #{assets_path}/ecto_erd.dot",
         "cmd dot -Tpng #{assets_path}/ecto_erd.dot -o #{assets_path}/erd.png"
