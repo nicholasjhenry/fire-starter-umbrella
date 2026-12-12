@@ -41,13 +41,14 @@ defmodule FireStarter.MixProject do
   defp deps do
     [
       {:dns_cluster, "~> 0.3.0"},
+      {:env_guard, "~> 3.0"},
       {:phoenix_pubsub, "~> 2.1"},
       {:ecto_sql, "~> 3.13"},
       {:postgrex, ">= 0.0.0"},
       {:jason, "~> 1.2"},
       {:swoosh, "~> 1.16"},
       {:req, "~> 0.5"},
-      {:ecto_erd, "~> 0.8.0", only: [:dev]},
+      {:ecto_erd, "~> 0.9.0", only: [:dev]},
       {:ex_doc, "~> 0.38", only: [:dev]}
     ]
   end
